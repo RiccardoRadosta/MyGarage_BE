@@ -23,8 +23,32 @@ public record UserPlanInfo(
         boolean autoRenewing,
         boolean isPermanent,
         UUID primaryVehicleId,
-        boolean requiresPrimarySelection
+        boolean requiresPrimarySelection,
+        String obfuscatedAccountId
 ) {
+    public UserPlanInfo(
+            SubscriptionTier tier,
+            boolean isPremium,
+            PlanOrigin origin,
+            GrantType grantType,
+            SubscriptionStatus subscriptionStatus,
+            String productId,
+            Instant expiresAt,
+            boolean autoRenewing,
+            boolean isPermanent,
+            UUID primaryVehicleId,
+            boolean requiresPrimarySelection) {
+        this(tier, isPremium, origin, grantType, subscriptionStatus, productId, expiresAt,
+                autoRenewing, isPermanent, primaryVehicleId, requiresPrimarySelection, null);
+    }
+
+    public UserPlanInfo withObfuscatedAccountId(String obfuscatedAccountId) {
+        return new UserPlanInfo(
+                tier, isPremium, origin, grantType, subscriptionStatus, productId,
+                expiresAt, autoRenewing, isPermanent, primaryVehicleId, requiresPrimarySelection, obfuscatedAccountId
+        );
+    }
+
     public enum PlanOrigin {
         GRANT,
         GOOGLE_PLAY,

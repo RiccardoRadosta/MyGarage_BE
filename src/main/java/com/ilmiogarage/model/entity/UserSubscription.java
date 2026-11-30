@@ -26,6 +26,15 @@ public class UserSubscription {
     @Column(name = "purchase_token", length = 512)
     private String purchaseToken;
 
+    @Column(name = "purchase_token_hash", length = 64)
+    private String purchaseTokenHash;
+
+    @Column(name = "linked_token_hash", length = 64)
+    private String linkedTokenHash;
+
+    @Column(name = "acknowledged", nullable = false)
+    private boolean acknowledged = false;
+
     @Column(name = "order_id", length = 100)
     private String orderId;
 
@@ -121,6 +130,30 @@ public class UserSubscription {
 
     public void setPurchaseToken(String purchaseToken) {
         this.purchaseToken = purchaseToken;
+    }
+
+    public String getPurchaseTokenHash() {
+        return purchaseTokenHash;
+    }
+
+    public void setPurchaseTokenHash(String purchaseTokenHash) {
+        this.purchaseTokenHash = purchaseTokenHash;
+    }
+
+    public String getLinkedTokenHash() {
+        return linkedTokenHash;
+    }
+
+    public void setLinkedTokenHash(String linkedTokenHash) {
+        this.linkedTokenHash = linkedTokenHash;
+    }
+
+    public boolean isAcknowledged() {
+        return acknowledged;
+    }
+
+    public void setAcknowledged(boolean acknowledged) {
+        this.acknowledged = acknowledged;
     }
 
     public String getOrderId() {

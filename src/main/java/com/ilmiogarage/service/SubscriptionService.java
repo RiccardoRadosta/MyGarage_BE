@@ -39,6 +39,7 @@ public class SubscriptionService {
     private final UserSubscriptionRepository userSubscriptionRepository;
     private final VehicleRepository vehicleRepository;
     private final UserRepository userRepository;
+    private final com.ilmiogarage.security.BillingSecurityService billingSecurityService;
     private final Clock clock;
 
     @Autowired
@@ -46,8 +47,24 @@ public class SubscriptionService {
             PremiumGrantRepository premiumGrantRepository,
             UserSubscriptionRepository userSubscriptionRepository,
             VehicleRepository vehicleRepository,
-            UserRepository userRepository) {
-        this(premiumGrantRepository, userSubscriptionRepository, vehicleRepository, userRepository, Clock.systemUTC());
+            UserRepository userRepository,
+            @Autowired(required = false) com.ilmiogarage.security.BillingSecurityService billingSecurityService) {
+        this(premiumGrantRepository, userSubscriptionRepository, vehicleRepository, userRepository, billingSecurityService, Clock.systemUTC());
+    }
+
+    public SubscriptionService(
+            PremiumGrantRepository premiumGrantRepository,
+            UserSubscriptionRepository userSubscriptionRepository,
+            VehicleRepository vehicleRepository,
+            UserRepository userRepository,
+            com.ilmiogarage.security.BillingSecurityService billingSecurityService,
+            Clock clock) {
+        this.premiumGrantRepository = premiumGrantRepository;
+        this.userSubscriptionRepository = userSubscriptionRepository;
+        this.vehicleRepository = vehicleRepository;
+        this.userRepository = userRepository;
+        this.billingSecurityService = billingSecurityService;
+        this.clock = clock;
     }
 
     // Costruttore con Clock personalizzabile per facilitare i test di scadenza temporale
@@ -57,11 +74,7 @@ public class SubscriptionService {
             VehicleRepository vehicleRepository,
             UserRepository userRepository,
             Clock clock) {
-        this.premiumGrantRepository = premiumGrantRepository;
-        this.userSubscriptionRepository = userSubscriptionRepository;
-        this.vehicleRepository = vehicleRepository;
-        this.userRepository = userRepository;
-        this.clock = clock;
+        this(premiumGrantRepository, userSubscriptionRepository, vehicleRepository, userRepository, null, clock);
     }
 
     /**
@@ -161,29 +174,36 @@ public class SubscriptionService {
                 .map(Vehicle::getId)
                 .orElse(null);
 
+        UserPlanInfo planInfo;
         // 1. Controllo Grant
         List<PremiumGrant> validGrants = premiumGrantRepository.findValidGrants(userId, now);
         if (!validGrants.isEmpty()) {
             PremiumGrant primaryGrant = validGrants.get(0);
-            return UserPlanInfo.fromGrant(primaryGrant.getGrantType(), primaryGrant.getExpiresAt(), primaryVehicleId);
+            planInfo = UserPlanInfo.fromGrant(primaryGrant.getGrantType(), primaryGrant.getExpiresAt(), primaryVehicleId);
+        } else {
+            // 2. Controllo Abbonamento Google Play / store
+            List<UserSubscription> activeSubs = userSubscriptionRepository.findActiveSubscriptions(
+                    userId, ELIGIBLE_SUBSCRIPTION_STATUSES, now);
+            if (!activeSubs.isEmpty()) {
+                UserSubscription primarySub = activeSubs.get(0);
+                planInfo = UserPlanInfo.fromSubscription(
+                        primarySub.getProductId(),
+                        primarySub.getStatus(),
+                        primarySub.getExpiresAt(),
+                        primarySub.isAutoRenewing(),
+                        primaryVehicleId
+                );
+            } else {
+                // 3. Fallback: piano FREE
+                boolean requiresPrimarySelection = isPrimaryVehicleSelectionRequired(userId);
+                planInfo = UserPlanInfo.free(primaryVehicleId, requiresPrimarySelection);
+            }
         }
 
-        // 2. Controllo Abbonamento Google Play / store
-        List<UserSubscription> activeSubs = userSubscriptionRepository.findActiveSubscriptions(
-                userId, ELIGIBLE_SUBSCRIPTION_STATUSES, now);
-        if (!activeSubs.isEmpty()) {
-            UserSubscription primarySub = activeSubs.get(0);
-            return UserPlanInfo.fromSubscription(
-                    primarySub.getProductId(),
-                    primarySub.getStatus(),
-                    primarySub.getExpiresAt(),
-                    primarySub.isAutoRenewing(),
-                    primaryVehicleId
-            );
+        String obfuscatedAccountId = null;
+        if (billingSecurityService != null && billingSecurityService.isHmacConfigured()) {
+            obfuscatedAccountId = billingSecurityService.computeOwnerAccountHash(userId);
         }
-
-        // 3. Fallback: piano FREE
-        boolean requiresPrimarySelection = isPrimaryVehicleSelectionRequired(userId);
-        return UserPlanInfo.free(primaryVehicleId, requiresPrimarySelection);
+        return planInfo.withObfuscatedAccountId(obfuscatedAccountId);
     }
 }

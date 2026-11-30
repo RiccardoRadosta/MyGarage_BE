@@ -52,6 +52,13 @@ app:
     issuer: il-mio-garage
     expiration-seconds: ${JWT_EXPIRATION_SECONDS:900} # 15 minutes (900s)
     refresh-expiration-seconds: ${JWT_REFRESH_EXPIRATION_SECONDS:2592000} # 30 days
+  billing:
+    google:
+      package-name: ${GOOGLE_PLAY_PACKAGE_NAME:it.sailstudio.mygarage}
+      product-id: ${GOOGLE_PLAY_PRODUCT_ID:mygarage_premium_monthly}
+      service-account-json: ${GOOGLE_PLAY_SERVICE_ACCOUNT_JSON:}
+    account-hmac-secret: ${BILLING_ACCOUNT_HMAC_SECRET:}
+    account-hmac-previous-secrets: ${BILLING_ACCOUNT_HMAC_PREVIOUS_SECRETS:}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:8081,http://localhost:19006,exp://192.168.1.100:8081}
   rate-limit:

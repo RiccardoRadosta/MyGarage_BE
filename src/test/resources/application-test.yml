@@ -31,6 +31,13 @@ app:
     issuer: il-mio-garage-test
     expiration-seconds: 900
     refresh-expiration-seconds: 2592000
+  billing:
+    google:
+      package-name: it.sailstudio.mygarage
+      product-id: mygarage_premium_monthly
+      service-account-json: ""
+    account-hmac-secret: test-dummy-hmac-secret-for-mygarage-test-suite-only-12345
+    account-hmac-previous-secrets: ""
   cors:
     allowed-origins: http://localhost:8081
   rate-limit:

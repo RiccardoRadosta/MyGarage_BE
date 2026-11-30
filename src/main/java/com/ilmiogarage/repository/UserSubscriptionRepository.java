@@ -32,6 +32,18 @@ public interface UserSubscriptionRepository extends JpaRepository<UserSubscripti
 
     Optional<UserSubscription> findByPurchaseToken(String purchaseToken);
 
+    Optional<UserSubscription> findByPurchaseTokenHash(String purchaseTokenHash);
+
+    Optional<UserSubscription> findByLinkedTokenHash(String linkedTokenHash);
+
+    Optional<UserSubscription> findByProviderAndPurchaseToken(String provider, String purchaseToken);
+
+    Optional<UserSubscription> findByProviderAndPurchaseTokenHash(String provider, String purchaseTokenHash);
+
+    Optional<UserSubscription> findByProviderAndLinkedTokenHash(String provider, String linkedTokenHash);
+
+    Optional<UserSubscription> findFirstByUserIdAndProviderOrderByCreatedAtDesc(UUID userId, String provider);
+
     @Query("SELECT MAX(s.startsAt) FROM UserSubscription s WHERE s.user.id = :userId AND s.startsAt IS NOT NULL")
     Optional<Instant> findMaxStartedAtByUserId(@Param("userId") UUID userId);
 }
