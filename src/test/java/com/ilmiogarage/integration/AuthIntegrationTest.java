@@ -38,7 +38,7 @@ class AuthIntegrationTest {
     @Test
     @DisplayName("Registrazione con successo, login, refresh e logout")
     void fullAuthFlow_success() throws Exception {
-        RegisterRequest registerReq = new RegisterRequest("Test User", "testflow@example.com", "Password123");
+        RegisterRequest registerReq = new RegisterRequest("Test User", "testflow@example.com", "Password123", true, true, "1.0", "1.0");
 
         // 1. Registrazione
         MvcResult regResult = mockMvc.perform(post("/api/v1/auth/register")
@@ -107,14 +107,14 @@ class AuthIntegrationTest {
     @Test
     @DisplayName("Caso 2: Registrazione con email duplicata fallisce con 409 EMAIL_ALREADY_EXISTS")
     void register_duplicateEmail_failsWith409() throws Exception {
-        RegisterRequest initial = new RegisterRequest("Primo Utente", "duplicate@example.com", "Password123");
+        RegisterRequest initial = new RegisterRequest("Primo Utente", "duplicate@example.com", "Password123", true, true, "1.0", "1.0");
         mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(initial)))
                 .andExpect(status().isCreated());
 
         // Tentativo con stessa email (anche con maiuscole per testare case-insensitivity)
-        RegisterRequest duplicate = new RegisterRequest("Secondo Utente", "DUPLICATE@example.com", "Password123");
+        RegisterRequest duplicate = new RegisterRequest("Secondo Utente", "DUPLICATE@example.com", "Password123", true, true, "1.0", "1.0");
         mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(duplicate)))

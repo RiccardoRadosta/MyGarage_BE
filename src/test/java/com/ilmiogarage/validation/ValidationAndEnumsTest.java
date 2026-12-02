@@ -83,7 +83,7 @@ class ValidationAndEnumsTest {
     @Test
     @DisplayName("Password minore di 8 caratteri viene rifiutata da Bean Validation")
     void registerRequest_passwordTooShort_failsValidation() {
-        RegisterRequest request = new RegisterRequest("Mario", "mario@example.com", "pass12");
+        RegisterRequest request = new RegisterRequest("Mario", "mario@example.com", "pass12", true, true, "1.0", "1.0");
         Set<ConstraintViolation<RegisterRequest>> violations = validator.validate(request);
 
         assertThat(violations).hasSize(1);

@@ -76,6 +76,9 @@ app:
     read-timeout-seconds: ${BREVO_READ_TIMEOUT_SECONDS:10}
   password-reset:
     expiration-minutes: ${PASSWORD_RESET_EXPIRATION_MINUTES:30}
+  legal:
+    terms-version: ${LEGAL_TERMS_VERSION:1.0}
+    privacy-version: ${LEGAL_PRIVACY_VERSION:1.0}
 
 springdoc:
   api-docs:

@@ -16,6 +16,11 @@ public record RegisterRequest(
 
         @NotBlank(message = "La password è obbligatoria.")
         @Size(min = 8, message = "La password deve contenere almeno 8 caratteri.")
-        String password
+        String password,
+
+        Boolean acceptedTerms,
+        Boolean acceptedPrivacy,
+        String termsVersion,
+        String privacyVersion
 ) {
 }

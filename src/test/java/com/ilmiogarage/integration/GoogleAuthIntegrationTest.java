@@ -60,7 +60,7 @@ class GoogleAuthIntegrationTest {
         when(googleTokenVerifier.verify(token))
                 .thenReturn(new GoogleUserInfo(googleSub, email, true, name));
 
-        GoogleLoginRequest request = new GoogleLoginRequest(token);
+        GoogleLoginRequest request = new GoogleLoginRequest(token, true, true, "1.0", "1.0");
 
         MvcResult result = mockMvc.perform(post("/api/v1/auth/google")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -110,7 +110,7 @@ class GoogleAuthIntegrationTest {
         when(googleTokenVerifier.verify(token))
                 .thenReturn(new GoogleUserInfo(googleSub, email, true, "Mario Rossi"));
 
-        GoogleLoginRequest request = new GoogleLoginRequest(token);
+        GoogleLoginRequest request = new GoogleLoginRequest(token, true, true, "1.0", "1.0");
 
         MvcResult result = mockMvc.perform(post("/api/v1/auth/google")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -202,7 +202,7 @@ class GoogleAuthIntegrationTest {
     @DisplayName("7. Prevenzione Account Takeover: email già registrata con password rifiuta il login Google automatico (409 CONFLICT)")
     void accountTakeoverPrevention_emailExistsWithPassword_rejected() throws Exception {
         // Registra utente con email e password standard
-        RegisterRequest registerReq = new RegisterRequest("Utente Password", "giacomo@example.com", "PasswordSicura123");
+        RegisterRequest registerReq = new RegisterRequest("Utente Password", "giacomo@example.com", "PasswordSicura123", true, true, "1.0", "1.0");
         mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(registerReq)))

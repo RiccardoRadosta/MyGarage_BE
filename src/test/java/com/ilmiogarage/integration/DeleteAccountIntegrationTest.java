@@ -120,7 +120,7 @@ class DeleteAccountIntegrationTest {
     private AuthSession registerLocalUser(String email, String password) throws Exception {
         MvcResult result = mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(new RegisterRequest("Test User", email, password))))
+                        .content(objectMapper.writeValueAsString(new RegisterRequest("Test User", email, password, true, true, "1.0", "1.0"))))
                 .andExpect(status().isCreated())
                 .andReturn();
         JsonNode json = objectMapper.readTree(result.getResponse().getContentAsString());
@@ -135,7 +135,7 @@ class DeleteAccountIntegrationTest {
         when(googleTokenVerifier.verify(idToken)).thenReturn(new GoogleUserInfo(sub, email, true, "Google User"));
         MvcResult result = mockMvc.perform(post("/api/v1/auth/google")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(new GoogleLoginRequest(idToken))))
+                        .content(objectMapper.writeValueAsString(new GoogleLoginRequest(idToken, true, true, "1.0", "1.0"))))
                 .andExpect(status().isOk())
                 .andReturn();
         JsonNode json = objectMapper.readTree(result.getResponse().getContentAsString());

@@ -81,7 +81,7 @@ class GooglePlayBillingVerificationIntegrationTest {
     private AuthContext registerUser(String name, String email) throws Exception {
         MvcResult reg = mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(new RegisterRequest(name, email, "Password123!"))))
+                        .content(objectMapper.writeValueAsString(new RegisterRequest(name, email, "Password123!", true, true, "1.0", "1.0"))))
                 .andExpect(status().isCreated())
                 .andReturn();
 

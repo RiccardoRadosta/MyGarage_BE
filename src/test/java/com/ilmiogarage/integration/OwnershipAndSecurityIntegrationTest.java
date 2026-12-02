@@ -62,7 +62,7 @@ class OwnershipAndSecurityIntegrationTest {
         // Registra User 1
         MvcResult r1 = mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(new RegisterRequest("User One", "user1@example.com", "Password123"))))
+                        .content(objectMapper.writeValueAsString(new RegisterRequest("User One", "user1@example.com", "Password123", true, true, "1.0", "1.0"))))
                 .andExpect(status().isCreated())
                 .andReturn();
         user1Token = objectMapper.readTree(r1.getResponse().getContentAsString()).get("accessToken").asText();
@@ -70,7 +70,7 @@ class OwnershipAndSecurityIntegrationTest {
         // Registra User 2
         MvcResult r2 = mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(new RegisterRequest("User Two", "user2@example.com", "Password123"))))
+                        .content(objectMapper.writeValueAsString(new RegisterRequest("User Two", "user2@example.com", "Password123", true, true, "1.0", "1.0"))))
                 .andExpect(status().isCreated())
                 .andReturn();
         user2Token = objectMapper.readTree(r2.getResponse().getContentAsString()).get("accessToken").asText();

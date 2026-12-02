@@ -1,5 +1,6 @@
 package com.ilmiogarage.service;
 
+import com.ilmiogarage.config.LegalProperties;
 import com.ilmiogarage.dto.auth.AuthResponse;
 import com.ilmiogarage.dto.auth.ForgotPasswordRequest;
 import com.ilmiogarage.dto.auth.GoogleLoginRequest;
@@ -12,14 +13,19 @@ import com.ilmiogarage.dto.auth.TokenRefreshResponse;
 import com.ilmiogarage.dto.common.MessageResponse;
 import com.ilmiogarage.dto.user.UserResponse;
 import com.ilmiogarage.exception.EmailAlreadyExistsException;
+import com.ilmiogarage.exception.LegalConsentRequiredException;
 import com.ilmiogarage.exception.UnauthorizedException;
 import com.ilmiogarage.exception.ValidationException;
 import com.ilmiogarage.mapper.UserMapper;
 import com.ilmiogarage.model.entity.PasswordResetToken;
 import com.ilmiogarage.model.entity.RefreshToken;
 import com.ilmiogarage.model.entity.User;
+import com.ilmiogarage.model.entity.UserLegalAcceptance;
+import com.ilmiogarage.model.enums.LegalDocumentType;
+import com.ilmiogarage.model.enums.RegistrationFlowOrigin;
 import com.ilmiogarage.repository.PasswordResetTokenRepository;
 import com.ilmiogarage.repository.RefreshTokenRepository;
+import com.ilmiogarage.repository.UserLegalAcceptanceRepository;
 import com.ilmiogarage.repository.UserRepository;
 import com.ilmiogarage.security.GoogleTokenVerifier;
 import com.ilmiogarage.security.GoogleUserInfo;
@@ -56,6 +62,8 @@ public class AuthService {
     private final JwtTokenProvider tokenProvider;
     private final UserMapper userMapper;
     private final GoogleTokenVerifier googleTokenVerifier;
+    private final UserLegalAcceptanceRepository userLegalAcceptanceRepository;
+    private final LegalProperties legalProperties;
     private final int resetExpirationMinutes;
 
     public AuthService(
@@ -67,6 +75,8 @@ public class AuthService {
             JwtTokenProvider tokenProvider,
             UserMapper userMapper,
             GoogleTokenVerifier googleTokenVerifier,
+            UserLegalAcceptanceRepository userLegalAcceptanceRepository,
+            LegalProperties legalProperties,
             @Value("${app.password-reset.expiration-minutes:30}") int resetExpirationMinutes) {
         this.userRepository = userRepository;
         this.refreshTokenRepository = refreshTokenRepository;
@@ -76,11 +86,20 @@ public class AuthService {
         this.tokenProvider = tokenProvider;
         this.userMapper = userMapper;
         this.googleTokenVerifier = googleTokenVerifier;
+        this.userLegalAcceptanceRepository = userLegalAcceptanceRepository;
+        this.legalProperties = legalProperties;
         this.resetExpirationMinutes = resetExpirationMinutes > 0 ? resetExpirationMinutes : 30;
     }
 
     @Transactional
     public AuthResponse register(RegisterRequest request) {
+        validateLegalConsents(
+                request.acceptedTerms(),
+                request.acceptedPrivacy(),
+                request.termsVersion(),
+                request.privacyVersion()
+        );
+
         String normalizedEmail = request.email().trim().toLowerCase();
 
         if (userRepository.existsByEmail(normalizedEmail)) {
@@ -96,6 +115,7 @@ public class AuthService {
         );
 
         User savedUser = userRepository.save(user);
+        recordLegalAcceptances(savedUser, RegistrationFlowOrigin.EMAIL);
         log.info("Registered new user with id: {}", savedUser.getId());
 
         AuthResponse response = issueAuthTokens(savedUser);
@@ -157,7 +177,14 @@ public class AuthService {
                     "Accedi con le tue credenziali standard per proteggere il tuo account.");
         }
 
-        // 3. Creazione nuovo account utente per la nuova identità Google
+        // 3. Creazione nuovo account utente per la nuova identità Google: verifica consensi obbligatoria
+        validateLegalConsents(
+                request.acceptedTerms(),
+                request.acceptedPrivacy(),
+                request.termsVersion(),
+                request.privacyVersion()
+        );
+
         String displayName = (googleUser.name() != null && !googleUser.name().isBlank())
                 ? googleUser.name().trim()
                 : normalizedEmail.split("@")[0];
@@ -175,6 +202,7 @@ public class AuthService {
         );
 
         User savedUser = userRepository.save(newUser);
+        recordLegalAcceptances(savedUser, RegistrationFlowOrigin.GOOGLE);
         log.info("Registered new user via Google Sign-In with id: {} (sub: {})", savedUser.getId(), googleSub);
 
         return issueAuthTokens(savedUser);
@@ -327,5 +355,47 @@ public class AuthService {
         Instant expiresAt = Instant.now().plusSeconds(tokenProvider.getRefreshExpirationSeconds());
         RefreshToken token = new RefreshToken(user, tokenString, expiresAt);
         return refreshTokenRepository.save(token);
+    }
+
+    private void validateLegalConsents(
+            Boolean acceptedTerms,
+            Boolean acceptedPrivacy,
+            String termsVersion,
+            String privacyVersion) {
+        if (!Boolean.TRUE.equals(acceptedTerms) || !Boolean.TRUE.equals(acceptedPrivacy)) {
+            throw new LegalConsentRequiredException(
+                    "Devi accettare i Termini di Servizio e prendere visione dell'Informativa Privacy per registrarti.");
+        }
+
+        String expectedTermsVersion = legalProperties.getTermsVersion();
+        String expectedPrivacyVersion = legalProperties.getPrivacyVersion();
+
+        boolean termsVersionValid = termsVersion != null && expectedTermsVersion.equals(termsVersion.trim());
+        boolean privacyVersionValid = privacyVersion != null && expectedPrivacyVersion.equals(privacyVersion.trim());
+
+        if (!termsVersionValid || !privacyVersionValid) {
+            throw new LegalConsentRequiredException(
+                    "La versione dei Termini di Servizio o dell'Informativa Privacy non è valida o non è aggiornata.");
+        }
+    }
+
+    private void recordLegalAcceptances(User user, RegistrationFlowOrigin origin) {
+        Instant acceptedAt = Instant.now();
+        UserLegalAcceptance termsAcceptance = new UserLegalAcceptance(
+                user,
+                LegalDocumentType.TERMS,
+                legalProperties.getTermsVersion(),
+                origin,
+                acceptedAt
+        );
+        UserLegalAcceptance privacyAcceptance = new UserLegalAcceptance(
+                user,
+                LegalDocumentType.PRIVACY,
+                legalProperties.getPrivacyVersion(),
+                origin,
+                acceptedAt
+        );
+        userLegalAcceptanceRepository.save(termsAcceptance);
+        userLegalAcceptanceRepository.save(privacyAcceptance);
     }
 }

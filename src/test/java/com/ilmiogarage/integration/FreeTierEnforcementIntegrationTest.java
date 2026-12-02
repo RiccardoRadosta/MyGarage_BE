@@ -92,7 +92,7 @@ class FreeTierEnforcementIntegrationTest {
         String freeEmail = "free.user." + UUID.randomUUID() + "@example.com";
         MvcResult regFree = mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(new RegisterRequest("Free User", freeEmail, "Password123"))))
+                        .content(objectMapper.writeValueAsString(new RegisterRequest("Free User", freeEmail, "Password123", true, true, "1.0", "1.0"))))
                 .andExpect(status().isCreated())
                 .andReturn();
         freeUserToken = objectMapper.readTree(regFree.getResponse().getContentAsString()).get("accessToken").asText();
@@ -102,7 +102,7 @@ class FreeTierEnforcementIntegrationTest {
         String premEmail = "premium.user." + UUID.randomUUID() + "@example.com";
         MvcResult regPrem = mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(new RegisterRequest("Premium User", premEmail, "Password123"))))
+                        .content(objectMapper.writeValueAsString(new RegisterRequest("Premium User", premEmail, "Password123", true, true, "1.0", "1.0"))))
                 .andExpect(status().isCreated())
                 .andReturn();
         premiumUserToken = objectMapper.readTree(regPrem.getResponse().getContentAsString()).get("accessToken").asText();
@@ -113,7 +113,7 @@ class FreeTierEnforcementIntegrationTest {
         String otherEmail = "other.user." + UUID.randomUUID() + "@example.com";
         MvcResult regOther = mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(new RegisterRequest("Other User", otherEmail, "Password123"))))
+                        .content(objectMapper.writeValueAsString(new RegisterRequest("Other User", otherEmail, "Password123", true, true, "1.0", "1.0"))))
                 .andExpect(status().isCreated())
                 .andReturn();
         otherUserToken = objectMapper.readTree(regOther.getResponse().getContentAsString()).get("accessToken").asText();
@@ -495,7 +495,7 @@ class FreeTierEnforcementIntegrationTest {
             String email = "grant." + grantType.name().toLowerCase() + "." + UUID.randomUUID() + "@example.com";
             MvcResult reg = mockMvc.perform(post("/api/v1/auth/register")
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content(objectMapper.writeValueAsString(new RegisterRequest("Grant User", email, "Password123"))))
+                            .content(objectMapper.writeValueAsString(new RegisterRequest("Grant User", email, "Password123", true, true, "1.0", "1.0"))))
                     .andExpect(status().isCreated())
                     .andReturn();
             String token = objectMapper.readTree(reg.getResponse().getContentAsString()).get("accessToken").asText();

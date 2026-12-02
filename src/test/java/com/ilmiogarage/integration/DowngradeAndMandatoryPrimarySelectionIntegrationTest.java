@@ -90,7 +90,7 @@ class DowngradeAndMandatoryPrimarySelectionIntegrationTest {
         String email = prefix + "." + UUID.randomUUID() + "@example.com";
         MvcResult res = mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(new RegisterRequest(prefix, email, "Password123"))))
+                        .content(objectMapper.writeValueAsString(new RegisterRequest(prefix, email, "Password123", true, true, "1.0", "1.0"))))
                 .andExpect(status().isCreated())
                 .andReturn();
         String token = objectMapper.readTree(res.getResponse().getContentAsString()).get("accessToken").asText();

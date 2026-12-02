@@ -50,7 +50,8 @@ class WelcomeEmailIntegrationTest {
         RegisterRequest request = new RegisterRequest(
                 "Luigi Verdi",
                 "luigi.verdi@example.com",
-                "Password123!"
+                "Password123!",
+                true, true, "1.0", "1.0"
         );
 
         mockMvc.perform(post("/api/v1/auth/register")
@@ -73,7 +74,8 @@ class WelcomeEmailIntegrationTest {
         RegisterRequest request = new RegisterRequest(
                 "Marco Neri",
                 "marco.neri@example.com",
-                "Password123!"
+                "Password123!",
+                true, true, "1.0", "1.0"
         );
 
         mockMvc.perform(post("/api/v1/auth/register")
@@ -93,7 +95,7 @@ class WelcomeEmailIntegrationTest {
     @DisplayName("Login ordinario non invia alcuna email di benvenuto")
     void normalLogin_doesNotSendWelcomeEmail() throws Exception {
         // Registra prima l'utente
-        RegisterRequest registerReq = new RegisterRequest("Sara Bianchi", "sara.bianchi@example.com", "Password123!");
+        RegisterRequest registerReq = new RegisterRequest("Sara Bianchi", "sara.bianchi@example.com", "Password123!", true, true, "1.0", "1.0");
         mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(registerReq)))

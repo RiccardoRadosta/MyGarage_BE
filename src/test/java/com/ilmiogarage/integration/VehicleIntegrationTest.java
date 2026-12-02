@@ -46,7 +46,7 @@ class VehicleIntegrationTest {
     void setUp() throws Exception {
         MvcResult reg = mockMvc.perform(post("/api/v1/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(new RegisterRequest("Vehicle Tester", "veh.tester@example.com", "Password123"))))
+                        .content(objectMapper.writeValueAsString(new RegisterRequest("Vehicle Tester", "veh.tester@example.com", "Password123", true, true, "1.0", "1.0"))))
                 .andExpect(status().isCreated())
                 .andReturn();
         token = objectMapper.readTree(reg.getResponse().getContentAsString()).get("accessToken").asText();
