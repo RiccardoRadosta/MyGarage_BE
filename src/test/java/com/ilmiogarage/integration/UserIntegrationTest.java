@@ -55,6 +55,9 @@ class UserIntegrationTest {
                 .andExpect(jsonPath("$.name").value("Profilo Tester"))
                 .andExpect(jsonPath("$.email").value("profilo@example.com"))
                 .andExpect(jsonPath("$.passwordHash").doesNotExist())
+                .andExpect(jsonPath("$.googleSub").doesNotExist())
+                .andExpect(jsonPath("$.hasPassword").value(true))
+                .andExpect(jsonPath("$.hasGoogleAccount").value(false))
                 .andExpect(jsonPath("$.createdAt").isNotEmpty());
 
         // 2. PATCH /api/v1/users/me

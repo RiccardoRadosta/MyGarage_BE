@@ -9,6 +9,8 @@ public record UserResponse(
         String name,
         String email,
         @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss'Z'", timezone = "UTC")
-        Instant createdAt
+        Instant createdAt,
+        boolean hasPassword,
+        boolean hasGoogleAccount
 ) {
 }

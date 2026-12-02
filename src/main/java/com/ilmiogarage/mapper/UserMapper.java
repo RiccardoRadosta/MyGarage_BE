@@ -11,11 +11,15 @@ public class UserMapper {
         if (user == null) {
             return null;
         }
+        boolean hasPassword = user.getPasswordHash() != null && !user.getPasswordHash().isBlank();
+        boolean hasGoogleAccount = user.getGoogleSub() != null && !user.getGoogleSub().isBlank();
         return new UserResponse(
                 user.getId(),
                 user.getName(),
                 user.getEmail(),
-                user.getCreatedAt()
+                user.getCreatedAt(),
+                hasPassword,
+                hasGoogleAccount
         );
     }
 }

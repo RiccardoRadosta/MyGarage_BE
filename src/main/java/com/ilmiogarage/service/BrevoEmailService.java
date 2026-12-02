@@ -117,6 +117,21 @@ public class BrevoEmailService implements EmailService {
         sendBrevoEmail(toEmail, displayName, subject, htmlContent, textContent);
     }
 
+    @Override
+    public void sendAccountDeletionConfirmationEmail(String toEmail, String toName) {
+        if (!isConfigured()) {
+            log.warn("Invio email di conferma eliminazione account ignorato: Brevo non configurato");
+            return;
+        }
+
+        String displayName = (toName != null && !toName.isBlank()) ? toName.trim() : "Utente";
+        String subject = "Conferma eliminazione account — Il Mio Garage";
+        String textContent = buildAccountDeletionText(displayName);
+        String htmlContent = buildAccountDeletionHtml(displayName);
+
+        sendBrevoEmail(toEmail, displayName, subject, htmlContent, textContent);
+    }
+
     String buildPasswordResetLink(String baseUrl, String token) {
         if (baseUrl == null || baseUrl.isBlank()) {
             return "https://ilmiogarage.com/reset-password?token=" + token;
@@ -293,6 +308,46 @@ public class BrevoEmailService implements EmailService {
                 "    <p style=\"margin-top: 24px;\">A presto,<br><strong>Il team di Il Mio Garage</strong></p>" +
                 "  </div>" +
                 "  <div class=\"footer\">Questa è un'email automatica di sicurezza inviata da Il Mio Garage.</div>" +
+                "</div></body></html>";
+    }
+
+    private String buildAccountDeletionText(String name) {
+        return "Ciao " + name + ",\n\n" +
+                "Ti confermiamo che il tuo account Il Mio Garage e tutti i dati associati " +
+                "(veicoli, interventi di manutenzione, spese e allegati) sono stati eliminati definitivamente.\n\n" +
+                "IMPORTANTE: se avevi sottoscritto un abbonamento Premium tramite Google Play Store, " +
+                "l'eliminazione dell'account dall'app non annulla automaticamente il rinnovo ricorrente su Google Play. " +
+                "Verifica e gestisci l'abbonamento direttamente dalle impostazioni del tuo account Google Play Store.\n\n" +
+                "A presto,\n" +
+                "Il team di Il Mio Garage";
+    }
+
+    private String buildAccountDeletionHtml(String name) {
+        return "<!DOCTYPE html>" +
+                "<html><head><meta charset=\"UTF-8\">" +
+                "<style>" +
+                "body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f4f5f7; margin: 0; padding: 20px; color: #1e293b; }" +
+                ".container { max-width: 580px; margin: 0 auto; background: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }" +
+                ".header { background-color: #0f172a; padding: 24px; text-align: center; color: #ffffff; }" +
+                ".header h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.5px; }" +
+                ".content { padding: 32px 24px; line-height: 1.6; font-size: 15px; }" +
+                ".warning { background-color: #fffbeb; border-left: 4px solid #f59e0b; padding: 12px 16px; margin: 20px 0; font-size: 13px; color: #92400e; }" +
+                ".footer { background-color: #f8fafc; padding: 16px 24px; text-align: center; font-size: 12px; color: #64748b; border-top: 1px solid #e2e8f0; }" +
+                "</style></head><body>" +
+                "<div class=\"container\">" +
+                "  <div class=\"header\"><h1>Il Mio Garage</h1></div>" +
+                "  <div class=\"content\">" +
+                "    <p>Ciao <strong>" + escapeHtml(name) + "</strong>,</p>" +
+                "    <p>Ti confermiamo che il tuo account <strong>Il Mio Garage</strong> e tutti i dati associati " +
+                "(veicoli, interventi di manutenzione, spese e allegati) sono stati eliminati definitivamente.</p>" +
+                "    <div class=\"warning\">" +
+                "      <strong>Nota sugli abbonamenti Google Play:</strong><br>" +
+                "      L'eliminazione dell'account MyGarage non annulla automaticamente un eventuale rinnovo ricorrente attivo su Google Play Store. " +
+                "Ricorda di verificare e gestire l'abbonamento direttamente dal tuo Google Play Store." +
+                "    </div>" +
+                "    <p style=\"margin-top: 24px;\">A presto,<br><strong>Il team di Il Mio Garage</strong></p>" +
+                "  </div>" +
+                "  <div class=\"footer\">Questa è un'email automatica di conferma inviata da Il Mio Garage.</div>" +
                 "</div></body></html>";
     }
 

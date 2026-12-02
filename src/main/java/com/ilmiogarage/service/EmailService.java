@@ -23,4 +23,14 @@ public interface EmailService {
      * @param rawToken token crittografico in chiaro (non censurato) per la costruzione del link
      */
     void sendPasswordResetEmail(String toEmail, String toName, String rawToken);
+
+    /**
+     * Invia un'email di conferma dell'avvenuta eliminazione dell'account.
+     *
+     * @param toEmail indirizzo email del destinatario
+     * @param toName nome del destinatario
+     */
+    default void sendAccountDeletionConfirmationEmail(String toEmail, String toName) {
+        // Default no-op per eventuali implementazioni di test
+    }
 }

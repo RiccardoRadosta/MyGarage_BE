@@ -72,6 +72,8 @@ class GoogleAuthIntegrationTest {
                 .andExpect(jsonPath("$.expiresInSeconds").value(900))
                 .andExpect(jsonPath("$.user.email").value(email))
                 .andExpect(jsonPath("$.user.name").value(name))
+                .andExpect(jsonPath("$.user.hasPassword").value(false))
+                .andExpect(jsonPath("$.user.hasGoogleAccount").value(true))
                 .andReturn();
 
         // Verifica persistenza sul database
@@ -89,7 +91,9 @@ class GoogleAuthIntegrationTest {
                         .header("Authorization", "Bearer " + accessToken))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.email").value(email))
-                .andExpect(jsonPath("$.name").value(name));
+                .andExpect(jsonPath("$.name").value(name))
+                .andExpect(jsonPath("$.hasPassword").value(false))
+                .andExpect(jsonPath("$.hasGoogleAccount").value(true));
     }
 
     @Test
